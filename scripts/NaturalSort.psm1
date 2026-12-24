@@ -1,8 +1,8 @@
 # https://github.com/LarrysGIT/Powershell-Natural-sort/blob/master/NaturalSort.ps1
-function SortNaturally
-{
+
+function SortNaturally {
     PARAM(
-        [Parameter(ValueFromPipeline=$true)]
+        [Parameter(ValueFromPipeline = $true)]
         [System.Collections.ArrayList]$Array,
         [String]$Property,
         [switch]$Descending
@@ -36,28 +36,22 @@ namespace NaturalSort {
     }
 }
 '@
-    if($Property)
-    {
+    if ($Property) {
         $ArrayTmp = @{}
-        foreach($obj in $Array)
-        {
+        foreach ($obj in $Array) {
             $ArrayTmp.Add(("{0}_{1}" -f $obj.$Property, $obj.GetHashCode()), $obj)
         }
         $Keys = New-Object System.Collections.ArrayList
         $Keys.AddRange(@($ArrayTmp.Keys))
         $Keys.Sort((New-Object NaturalSort.NaturalStringComparer))
         $Array.Clear()
-        foreach($k in $Keys)
-        {
+        foreach ($k in $Keys) {
             $Array.Add($ArrayTmp[$k]) | Out-Null
         }
-    }
-    else
-    {
+    } else {
         $Array.Sort((New-Object NaturalSort.NaturalStringComparer))
     }
-    if($Descending)
-    {
+    if ($Descending) {
         $Array.Reverse()
     }
     return $Array

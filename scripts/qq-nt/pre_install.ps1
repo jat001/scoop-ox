@@ -5,26 +5,13 @@ if (@(Get-Command $scoopFunctions -ErrorAction SilentlyContinue).Count -lt 3) {
 . (Join-Path $PSScriptRoot 'common.ps1')
 $ProgressPreference = 'SilentlyContinue'
 
-$archLabelMap = @{ '64bit' = '64-bit'; '32bit' = '32-bit'; 'arm64' = 'ARM64' }
-$archFileMap = @{ '64bit' = '_x64_'; '32bit' = '_x86_'; 'arm64' = '_arm64_' }
-$archLabel = $archLabelMap[$ProcessorArchitecture]
-$archFileTag = $archFileMap[$ProcessorArchitecture]
-$notesLines = @($manifest.notes)
-
-$hashPattern = '^' + [regex]::Escape($archLabel) + ' SHA-256: ([a-f0-9]{64})$'
-$urlLine = $notesLines |
-Where-Object { $_ -like 'http*://*' -and $_ -like "*$archFileTag*" } |
-Select-Object -First 1
-$hashLine = $notesLines |
-Where-Object { $_ -match $hashPattern } |
-Select-Object -First 1
-if (!$urlLine -or !$hashLine) {
-    throw "QQ NT $ProcessorArchitecture installer URL/hash is missing from manifest notes."
+$entry = $manifest.download.$ProcessorArchitecture
+if (!$entry.url -or !$entry.hash) {
+    throw "QQ NT $ProcessorArchitecture installer URL/hash is missing from manifest download."
 }
-$hashMatch = [regex]::Match($hashLine, $hashPattern)
-$expectedHash = $hashMatch.Groups[1].Value.ToLowerInvariant()
 
-$downloadUrl = $urlLine.Trim()
+$downloadUrl = $entry.url
+$expectedHash = $entry.hash
 $cacheKey = "$downloadUrl#/$expectedHash.7z"
 $cachedFile = cache_path $app $version $cacheKey
 $archivePath = Join-Path $dir 'dl.7z'

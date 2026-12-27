@@ -1,4 +1,4 @@
-$qqConfigUrl = 'https://qq-web.cdn-go.cn/im.qq.com_new/latest/rainbow/pcConfig.json'
+$qqConfigUrl = $json.checkver.url
 $qqConfigProxyUrl = 'https://im.qq.com/proxy/domain/' + ($qqConfigUrl -replace '^https://')
 $qqSignApiUrl = 'https://im.qq.com/http2rpc/gotrpc/noauth/trpc.qqntv2.urlsign.UrlSign/GetSign'
 

@@ -4,7 +4,7 @@
 
 if (!$env:SCOOP_HOME) { $env:SCOOP_HOME = Resolve-Path (scoop prefix scoop) }
 
-# Temporarily allow qq-nt's custom download fields in schema validation, restored in finally.
+# Temporarily allow custom download fields in schema validation, restored in finally.
 $schemaPath = Join-Path $env:SCOOP_HOME 'schema.json'
 $schemaBackup = [IO.File]::ReadAllBytes($schemaPath)
 

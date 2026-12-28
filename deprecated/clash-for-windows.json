@@ -55,9 +55,9 @@
             "        Copy-Item -Path \"$env:USERPROFILE\\.config\\clash\\*\" -Destination \"$persist_dir\\data\" -Recurse -Container",
             "    }",
             "}",
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/DoradoUtils.psm1)",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
             "Mount-ExternalRuntimeData -Source \"$persist_dir\\clash_win\" -Target \"$env:APPDATA\\clash_win\"",
-            "Remove-Module -Name DoradoUtils"
+            "Remove-Module -Name ExternalRuntimeData"
         ]
     },
     "license": {
@@ -67,9 +67,9 @@
     "shortcuts": [["Clash for Windows.exe", "Clash for Windows"]],
     "uninstaller": {
         "script": [
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/DoradoUtils.psm1)",
-            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\clash_win\"",
-            "Remove-Module -Name DoradoUtils"
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+            "Dismount-ExternalRuntimeData -Source \"$persist_dir\\clash_win\" -Target \"$env:APPDATA\\clash_win\"",
+            "Remove-Module -Name ExternalRuntimeData"
         ]
     },
     "version": "0.20.39"

@@ -86,15 +86,20 @@ $text = $orig -Replace "(?s)$search.*?$search", $text
 
 $text | Out-File "$dir\README.md" -NoNewline
 
-$git = {
+function Invoke-Git {
     git -C "$dir" @args
-    if (-not $?) { exit 1 }
+
+    if ($args[0] -eq 'diff') {
+        if ($LASTEXITCODE -eq 0) { exit 0 }
+        if ($LASTEXITCODE -eq 1) { return }
+    }
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-if (-not $Push) { exit }
-&$git diff --quiet README.md
-if ($?) { exit }
+if (-not $Push) { exit 0 }
 
-&$git add README.md
-&$git commit -m 'Update apps list on readme'
-&$git push origin master
+Invoke-Git diff --quiet README.md
+
+Invoke-Git add README.md
+Invoke-Git commit -m 'Update apps list on readme'
+Invoke-Git push origin master

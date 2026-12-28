@@ -4,6 +4,64 @@ param(
     [Switch] $Push
 )
 
+# https://github.com/LarrysGIT/Powershell-Natural-sort/blob/master/NaturalSort.ps1
+function SortNaturally {
+    PARAM(
+        [Parameter(ValueFromPipeline = $true)]
+        [System.Collections.ArrayList]$Array,
+        [String]$Property,
+        [switch]$Descending
+    )
+
+    Add-Type -TypeDefinition @'
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+
+namespace NaturalSort {
+    public static class NaturalSort
+    {
+        [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+        public static extern int StrCmpLogicalW(string psz1, string psz2);
+
+        public static System.Collections.ArrayList Sort(System.Collections.ArrayList foo)
+        {
+            foo.Sort(new NaturalStringComparer());
+            return foo;
+        }
+    }
+
+    public class NaturalStringComparer : IComparer
+    {
+        public int Compare(object x, object y)
+        {
+            return NaturalSort.StrCmpLogicalW(x.ToString(), y.ToString());
+        }
+    }
+}
+'@
+    if ($Property) {
+        $ArrayTmp = @{}
+        foreach ($obj in $Array) {
+            $ArrayTmp.Add(("{0}_{1}" -f $obj.$Property, $obj.GetHashCode()), $obj)
+        }
+        $Keys = New-Object System.Collections.ArrayList
+        $Keys.AddRange(@($ArrayTmp.Keys))
+        $Keys.Sort((New-Object NaturalSort.NaturalStringComparer))
+        $Array.Clear()
+        foreach ($k in $Keys) {
+            $Array.Add($ArrayTmp[$k]) | Out-Null
+        }
+    } else {
+        $Array.Sort((New-Object NaturalSort.NaturalStringComparer))
+    }
+    if ($Descending) {
+        $Array.Reverse()
+    }
+    return $Array
+}
+
 $dir = Resolve-Path "$PSScriptRoot\.."
 $url = 'https://github.com/jat001/scoop-ox/tree/master/bucket'
 
@@ -13,15 +71,11 @@ Name | Description | Version | License
 --- | --- | --- | ---
 "
 
-Import-Module "$PSScriptRoot\..\scripts\NaturalSort.psm1"
-
 SortNaturally (Get-ChildItem "$dir\bucket") | ForEach-Object -Process {
     $name = ($_.Name -Split '.', -2, 'SimpleMatch')[0]
     $data = Get-Content $_.FullName | ConvertFrom-Json
     $text += "[$name]($($data.homepage)) | $($data.description) | [$($data.version)]($url/$($_.Name)) | [$($data.license.identifier)]($($data.license.url))`r`n"
 }
-
-Remove-Module -Name NaturalSort
 
 $text += "$search"
 
@@ -32,14 +86,15 @@ $text = $orig -Replace "(?s)$search.*?$search", $text
 
 $text | Out-File "$dir\README.md" -NoNewline
 
-if (-not $Push) { exit }
-git -C "$dir" diff --quiet README.md
-if ($?) { exit }
-
 $git = {
     git -C "$dir" @args
     if (-not $?) { exit 1 }
 }
+
+if (-not $Push) { exit }
+&$git diff --quiet README.md
+if ($?) { exit }
+
 &$git add README.md
 &$git commit -m 'Update apps list on readme'
 &$git push origin master

@@ -3,7 +3,7 @@ if (@(Get-Command $scoopFunctions -ErrorAction SilentlyContinue).Count -lt 3) {
     throw 'This script must be run inside Scoop.'
 }
 $ProgressPreference = 'SilentlyContinue'
-. (Join-Path $PSScriptRoot '..\common.ps1')
+. (Join-Path $PSScriptRoot '..\signed-download.ps1')
 . (Join-Path $PSScriptRoot 'common.ps1')
 
 $entry = Get-InstallerEntry

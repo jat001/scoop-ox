@@ -2,7 +2,7 @@ if (!(Get-Command Start-Download -ErrorAction SilentlyContinue) -or !$json -or !
     throw 'This script must be run inside Scoop checkver.'
 }
 $ProgressPreference = 'SilentlyContinue'
-. (Join-Path $PSScriptRoot '..\common.ps1')
+. (Join-Path $PSScriptRoot '..\signed-download.ps1')
 . (Join-Path $PSScriptRoot 'common.ps1')
 
 $releaseInfo = Get-QQRelease

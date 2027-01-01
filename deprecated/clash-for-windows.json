@@ -55,7 +55,8 @@
             "        Copy-Item -Path \"$env:USERPROFILE\\.config\\clash\\*\" -Destination \"$persist_dir\\data\" -Recurse -Container",
             "    }",
             "}",
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+            "Copy-Item -LiteralPath (Join-Path (Find-BucketDirectory -Name $bucket -Root) 'scripts\\ExternalRuntimeData.psm1') -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
+            "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Mount-ExternalRuntimeData -Source \"$persist_dir\\clash_win\" -Target \"$env:APPDATA\\clash_win\"",
             "Remove-Module -Name ExternalRuntimeData"
         ]
@@ -67,7 +68,7 @@
     "shortcuts": [["Clash for Windows.exe", "Clash for Windows"]],
     "uninstaller": {
         "script": [
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+            "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Dismount-ExternalRuntimeData -Source \"$persist_dir\\clash_win\" -Target \"$env:APPDATA\\clash_win\"",
             "Remove-Module -Name ExternalRuntimeData"
         ]

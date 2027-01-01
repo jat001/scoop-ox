@@ -20,13 +20,13 @@
     "post_install": [
         "$exepath = \"$dir\\sublime_merge.exe\".Replace('\\', '\\\\')",
         "'install-context.reg', 'uninstall-context.reg' | ForEach-Object {",
-        "    if (Test-Path \"$bucketsdir\\$bucket\\scripts\\$app\\$_\") {",
-        "        $content = Get-Content \"$bucketsdir\\$bucket\\scripts\\$app\\$_\"",
+        "    if (Test-Path -LiteralPath \"$bucketsdir\\$bucket\\scripts\\$app\\$_\") {",
+        "        $content = Get-Content -LiteralPath \"$bucketsdir\\$bucket\\scripts\\$app\\$_\"",
         "        $content = $content.Replace('$sublime-merge-path', $exepath)",
         "        if ($global) {",
         "            $content = $content.Replace('HKEY_CURRENT_USER', 'HKEY_LOCAL_MACHINE')",
         "        }",
-        "        $content | Set-Content -Path \"$dir\\$_\" -Encoding ascii",
+        "        $content | Set-Content -LiteralPath \"$dir\\$_\" -Encoding ascii",
         "    }",
         "}"
     ],
@@ -39,7 +39,7 @@
     ],
     "persist": "Data",
     "uninstaller": {
-        "script": "if (($cmd -eq 'uninstall') -and (Test-Path \"$dir\\uninstall-context.reg\")) { reg import \"$dir\\uninstall-context.reg\" }"
+        "script": "if (($cmd -eq 'uninstall') -and (Test-Path -LiteralPath \"$dir\\uninstall-context.reg\")) { reg import \"$dir\\uninstall-context.reg\" }"
     },
     "checkver": {
         "url": "https://www.sublimemerge.com/updates/dev_update_check",

@@ -13,7 +13,7 @@
         }
     },
     "post_install": [
-        "Copy-Item -LiteralPath (Join-Path (Find-BucketDirectory -Name $bucket -Root) 'scripts\\ExternalRuntimeData.psm1') -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
+        "Copy-Item -LiteralPath \"$bucketsdir\\$bucket\\scripts\\ExternalRuntimeData.psm1\" -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
         "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
         "Mount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:ProgramData\\CreamInstaller\"",
         "Remove-Module -Name ExternalRuntimeData"

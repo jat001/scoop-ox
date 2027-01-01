@@ -21,13 +21,13 @@
     "homepage": "https://voovmeeting.com",
     "installer": {
         "script": [
-            "Copy-Item -LiteralPath (Join-Path (Find-BucketDirectory -Name $bucket -Root) 'scripts\\ExternalRuntimeData.psm1') -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
+            "Copy-Item -LiteralPath \"$bucketsdir\\$bucket\\scripts\\ExternalRuntimeData.psm1\" -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Mount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:APPDATA\\Tencent\\VooVMeeting\"",
             "Remove-Module -Name ExternalRuntimeData",
             "Get-ChildItem -LiteralPath $dir -Filter '$_*' -Force | Rename-Item -NewName $version -Force",
             "Remove-Item \"$dir\\`$*\" -Recurse -Force -ErrorAction SilentlyContinue",
-            "Remove-Item \"$dir\\voovmeetingapp_new.exe\" -Force -ErrorAction SilentlyContinue",
+            "Remove-Item -LiteralPath \"$dir\\voovmeetingapp_new.exe\" -Force -ErrorAction SilentlyContinue",
             "create_startmenu_shortcuts $manifest $original_dir $global $architecture",
             "$manifest.shortcuts = @()"
         ]

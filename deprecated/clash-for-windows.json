@@ -49,13 +49,13 @@
     "homepage": "https://web.archive.org/web/20231030023332/https://github.com/Fndroid/clash_for_windows_pkg",
     "installer": {
         "script": [
-            "if (-not (Test-Path \"$persist_dir\\data\")) {",
+            "if (-not (Test-Path -LiteralPath \"$persist_dir\\data\")) {",
             "    New-Item \"$persist_dir\\data\" -Type Directory -Force | Out-Null",
-            "    if (Test-Path \"$env:USERPROFILE\\.config\\clash\") {",
+            "    if (Test-Path -LiteralPath \"$env:USERPROFILE\\.config\\clash\") {",
             "        Copy-Item -Path \"$env:USERPROFILE\\.config\\clash\\*\" -Destination \"$persist_dir\\data\" -Recurse -Container",
             "    }",
             "}",
-            "Copy-Item -LiteralPath (Join-Path (Find-BucketDirectory -Name $bucket -Root) 'scripts\\ExternalRuntimeData.psm1') -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
+            "Copy-Item -LiteralPath \"$bucketsdir\\$bucket\\scripts\\ExternalRuntimeData.psm1\" -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Mount-ExternalRuntimeData -Source \"$persist_dir\\clash_win\" -Target \"$env:APPDATA\\clash_win\"",
             "Remove-Module -Name ExternalRuntimeData"
